@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - DGU Sertifikat Tizimi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="~/css/site.css" />
+    @await RenderSectionAsync("styles", required: false)
+</head>
+<body>
+
+<nav class="navbar">
+    <a asp-controller="Home" asp-action="Index" class="nav-brand">
+        <div class="emblem">Ю</div>
+        <span>
+            DGU Sertifikat
+            <small>O'zbekiston Respublikasi Adliya Vazirligi</small>
+        </span>
+    </a>
+    <div class="nav-links">
+        <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Bosh sahifa</a>
+        <a asp-controller="Home" asp-action="Search"><i class="fas fa-search"></i> Qidirish</a>
+        @if (Context.Session.GetString("IsAdmin") == "true")
+        {
+            <a asp-controller="Admin" asp-action="Dashboard" class="@(ViewContext.RouteData.Values["controller"]?.ToString()=="Admin"?"active":"")">
+                <i class="fas fa-tachometer-alt"></i> Admin
+            </a>
+            <a asp-controller="Admin" asp-action="Logout" class="btn btn-gold"><i class="fas fa-sign-out-alt"></i> Chiqish</a>
+        }
+        else
+        {
+            <a asp-controller="Admin" asp-action="Login" class="btn btn-gold"><i class="fas fa-lock"></i> Admin</a>
+        }
+    </div>
+</nav>
+<div class="gold-bar"></div>
+
+<main>
+    @RenderBody()
+</main>
+
+<footer>
+    &copy; @DateTime.Now.Year <span>O'zbekiston Respublikasi Adliya Vazirligi</span> — DGU Sertifikat Tizimi
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+@await RenderSectionAsync("scripts", required: false)
+</body>
+</html>

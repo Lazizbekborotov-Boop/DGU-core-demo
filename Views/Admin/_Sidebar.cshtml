@@ -1,0 +1,24 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act  = ViewContext.RouteData.Values["action"]?.ToString();
+    string Cls(string c, string? a = null) =>
+        ctrl == c && (a == null || act == a) ? "active" : "";
+}
+
+<div class="sidebar">
+    <div class="sidebar-title"><i class="fas fa-cog"></i> Admin Panel</div>
+    <a asp-controller="Admin" asp-action="Dashboard"          class="@Cls("Admin","Dashboard")">
+        <i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a asp-controller="Admin" asp-action="Certificates"       class="@Cls("Admin","Certificates")">
+        <i class="fas fa-certificate"></i> Sertifikatlar</a>
+    <a asp-controller="Admin" asp-action="CreateCertificate"  class="@Cls("Admin","CreateCertificate")">
+        <i class="fas fa-plus-circle"></i> Yangi sertifikat</a>
+    <a asp-controller="Admin" asp-action="Users"              class="@Cls("Admin","Users")">
+        <i class="fas fa-users"></i> Foydalanuvchilar</a>
+    <a asp-controller="Admin" asp-action="CreateUser"         class="@Cls("Admin","CreateUser")">
+        <i class="fas fa-user-plus"></i> Yangi foydalanuvchi</a>
+    <a asp-controller="Home"  asp-action="Index">
+        <i class="fas fa-globe"></i> Saytga qaytish</a>
+    <a asp-controller="Admin" asp-action="Logout">
+        <i class="fas fa-sign-out-alt"></i> Chiqish</a>
+</div>

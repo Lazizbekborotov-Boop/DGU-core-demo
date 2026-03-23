@@ -1,0 +1,149 @@
+@model Certificate
+@{ ViewBag.Title = "Sertifikat — " + Model.CertificateNumber; }
+
+@section styles {
+<style>
+.cert-page { max-width:900px; margin:32px auto; padding:0 20px; }
+.cert-actions { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+.certificate { background:white; border-radius:12px; overflow:hidden; box-shadow:0 8px 40px rgba(12,35,75,.18); position:relative; margin-bottom:24px; }
+.cert-header { background:linear-gradient(135deg,#0c234b,#163a7a); color:white; padding:32px 40px; text-align:center; position:relative; }
+.cert-header::after { content:''; position:absolute; bottom:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#b48c3c,#e6c878,#b48c3c); }
+.cert-header .org { font-size:12px; opacity:.75; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+.cert-header h2 { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; margin-bottom:8px; }
+.cert-header .cert-num { display:inline-block; background:rgba(180,140,60,.25); border:1px solid #b48c3c; color:#e6c878; padding:4px 16px; border-radius:20px; font-size:13px; font-weight:700; letter-spacing:1px; }
+.cert-body { display:grid; grid-template-columns:1fr auto; }
+.cert-main { padding:36px 40px; }
+.cert-side { padding:36px 32px; border-left:2px solid #f0f2f8; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:180px; }
+.cert-side .qr-label { font-size:11px; color:#6b7280; margin-top:10px; text-align:center; }
+.cert-given { font-size:11px; color:#6b7280; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+.cert-name { font-family:'Playfair Display',serif; font-size:30px; color:#0c234b; font-weight:700; border-bottom:2px solid #b48c3c; padding-bottom:10px; margin-bottom:16px; }
+.cert-title-box { background:#f5f7fa; border-left:4px solid #b48c3c; padding:14px 18px; border-radius:0 6px 6px 0; margin-bottom:16px; }
+.cert-title-box .tl { font-size:11px; color:#6b7280; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.cert-title-box .tv { font-family:'Playfair Display',serif; font-size:17px; color:#0c234b; margin-top:4px; }
+.cert-desc { font-size:14px; color:#374151; line-height:1.6; margin-bottom:20px; }
+.cert-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; margin-bottom:20px; }
+.cert-info label { font-size:11px; font-weight:700; color:#6b7280; letter-spacing:1px; text-transform:uppercase; display:block; margin-bottom:2px; }
+.cert-info span { font-size:14px; color:#1f2937; }
+.cert-footer { display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid #e5e7eb; padding-top:20px; margin-top:10px; }
+.cert-date label { font-size:11px; color:#6b7280; font-weight:700; text-transform:uppercase; }
+.cert-date span { display:block; font-size:14px; color:#1f2937; margin-top:2px; }
+.cert-sig { text-align:right; }
+.cert-sig .sig-line { border-top:1.5px solid #0c234b; width:180px; margin-left:auto; margin-bottom:6px; }
+.cert-sig .sig-name { font-weight:700; color:#0c234b; font-size:14px; }
+.cert-sig .sig-title { font-size:12px; color:#6b7280; }
+.status-ribbon { position:absolute; top:16px; right:-30px; background:#27ae60; color:white; font-size:11px; font-weight:700; padding:5px 40px; letter-spacing:2px; transform:rotate(45deg); }
+.status-ribbon.invalid { background:#c0392b; }
+@@media(max-width:680px){ .cert-body{grid-template-columns:1fr;} .cert-side{border-left:none; border-top:2px solid #f0f2f8;} .cert-grid{grid-template-columns:1fr;} }
+</style>
+}
+
+<div class="cert-page">
+    <div class="cert-actions">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Orqaga</a>
+        <a asp-controller="Certificate" asp-action="PrintPdf" asp-route-id="@Model.CertificateNumber"
+           class="btn btn-gold" target="_blank">
+            <i class="fas fa-print"></i> PDF / Chop etish
+        </a>
+        <a asp-controller="Certificate" asp-action="Verify" asp-route-id="@Model.CertificateNumber" class="btn btn-outline">
+            <i class="fas fa-shield-alt"></i> Tekshirish
+        </a>
+    </div>
+
+    <div class="certificate">
+        <div class="status-ribbon @(!Model.IsValid?"invalid":"")">
+            @(Model.IsValid ? "FAOL" : "FAOL EMAS")
+        </div>
+
+        <div class="cert-header">
+            <div class="org">O'zbekiston Respublikasi Adliya Vazirligi</div>
+            <h2>DAVLAT GUVOHNOMASI</h2>
+            <div class="cert-num">№ @Model.CertificateNumber</div>
+        </div>
+
+        <div class="cert-body">
+            <div class="cert-main">
+                <div class="cert-given">Berildi</div>
+                <div class="cert-name">@Model.FullName</div>
+
+                <div class="cert-title-box">
+                    <div class="tl">Sertifikat mavzusi</div>
+                    <div class="tv">@Model.CertificateTitle</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="cert-desc">@Model.Description</div>
+                }
+
+                <div class="cert-grid">
+                    <div class="cert-info">
+                        <label>Tashkilot</label>
+                        <span>@Model.OrganizationName</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Address))
+                    {
+                        <div class="cert-info">
+                            <label>Manzil</label>
+                            <span>@Model.Address</span>
+                        </div>
+                    }
+                    <div class="cert-info">
+                        <label>Holat</label>
+                        <span>
+                            @{
+                                var bc = Model.Status switch {
+                                    CertificateStatus.Active    => "badge-active",
+                                    CertificateStatus.Suspended => "badge-suspended",
+                                    CertificateStatus.Revoked   => "badge-revoked",
+                                    _                           => "badge-expired"
+                                };
+                                var bt = Model.Status switch {
+                                    CertificateStatus.Active    => "Faol",
+                                    CertificateStatus.Suspended => "To'xtatilgan",
+                                    CertificateStatus.Revoked   => "Bekor qilingan",
+                                    _                           => "Muddati tugagan"
+                                };
+                            }
+                            <span class="badge @bc">@bt</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="cert-footer">
+                    <div>
+                        <div class="cert-date">
+                            <label>Berilgan sana</label>
+                            <span>@Model.IssuedDate.ToString("dd MMMM yyyy")</span>
+                        </div>
+                        @if (Model.ExpiryDate.HasValue)
+                        {
+                            <div class="cert-date" style="margin-top:8px;">
+                                <label>Amal qilish muddati</label>
+                                <span>@Model.ExpiryDate.Value.ToString("dd MMMM yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="cert-sig">
+                        <div class="sig-line"></div>
+                        <div class="sig-name">@Model.SignedBy</div>
+                        <div class="sig-title">@Model.SignedByTitle</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cert-side">
+                @if (!string.IsNullOrEmpty(ViewBag.QrSvgBase64 as string))
+                {
+                    <img src="data:image/svg+xml;base64,@ViewBag.QrSvgBase64" width="140" height="140" alt="QR" />
+                    <div class="qr-label">Haqiqiyligini<br>tekshirish uchun<br>skaner qiling</div>
+                }
+                else
+                {
+                    <div style="width:140px;height:140px;background:#f5f7fa;border:2px dashed #d1d5db;display:flex;align-items:center;justify-content:center;border-radius:8px;">
+                        <i class="fas fa-qrcode" style="font-size:48px;color:#d1d5db;"></i>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

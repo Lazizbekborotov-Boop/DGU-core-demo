@@ -1,0 +1,90 @@
+@using DGU_Certificate.Models
+@{ ViewBag.Title = "Dashboard"; }
+
+@section styles {
+<style>
+.dash-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+.dash-stat { background:white; border-radius:10px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,.07); border-left:4px solid #b48c3c; display:flex; align-items:center; gap:16px; }
+.dash-stat i { font-size:32px; color:#0c234b; }
+.dash-stat .num { font-size:32px; font-weight:700; font-family:'Playfair Display',serif; color:#0c234b; }
+.dash-stat .lbl { font-size:13px; color:#6b7280; }
+@@media(max-width:700px){ .dash-stats{grid-template-columns:1fr;} }
+</style>
+}
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_Sidebar")
+    <div class="content">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success"><i class="fas fa-check-circle"></i> @TempData["Success"]</div>
+        }
+        <h2 style="font-family:'Playfair Display',serif; color:#0c234b; margin-bottom:20px;">
+            <i class="fas fa-tachometer-alt" style="color:#b48c3c;"></i> Dashboard
+        </h2>
+
+        <div class="dash-stats">
+            <div class="dash-stat">
+                <i class="fas fa-certificate"></i>
+                <div><div class="num">@ViewBag.TotalCerts</div><div class="lbl">Jami sertifikatlar</div></div>
+            </div>
+            <div class="dash-stat">
+                <i class="fas fa-check-circle"></i>
+                <div><div class="num">@ViewBag.ActiveCerts</div><div class="lbl">Faol sertifikatlar</div></div>
+            </div>
+            <div class="dash-stat">
+                <i class="fas fa-users"></i>
+                <div><div class="num">@ViewBag.TotalUsers</div><div class="lbl">Foydalanuvchilar</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-clock"></i> So'nggi sertifikatlar
+                <a asp-controller="Admin" asp-action="Certificates" class="btn btn-gold btn-sm" style="margin-left:auto;">Barchasi</a>
+            </div>
+            <div class="card-body" style="padding:0;">
+                <table>
+                    <thead><tr><th>Raqam</th><th>Ism</th><th>Tashkilot</th><th>Sana</th><th>Holat</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var c in (IEnumerable<Certificate>)ViewBag.RecentCerts)
+                        {
+                            var bc = c.Status switch {
+                                CertificateStatus.Active    => "badge-active",
+                                CertificateStatus.Suspended => "badge-suspended",
+                                CertificateStatus.Revoked   => "badge-revoked",
+                                _                           => "badge-expired"
+                            };
+                            var bt = c.Status switch {
+                                CertificateStatus.Active    => "Faol",
+                                CertificateStatus.Suspended => "To'xtatilgan",
+                                CertificateStatus.Revoked   => "Bekor qilingan",
+                                _                           => "Muddati tugagan"
+                            };
+                            <tr>
+                                <td><strong>@c.CertificateNumber</strong></td>
+                                <td>@c.FullName</td>
+                                <td style="color:#6b7280; font-size:13px;">@c.OrganizationName</td>
+                                <td style="font-size:13px;">@c.IssuedDate.ToString("dd.MM.yyyy")</td>
+                                <td><span class="badge @bc">@bt</span></td>
+                                <td>
+                                    <a asp-controller="Certificate" asp-action="Details" asp-route-id="@c.CertificateNumber"
+                                       class="btn btn-sm btn-outline" target="_blank"><i class="fas fa-eye"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
+            <a asp-controller="Admin" asp-action="CreateCertificate" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Yangi sertifikat
+            </a>
+            <a asp-controller="Admin" asp-action="CreateUser" class="btn btn-gold">
+                <i class="fas fa-user-plus"></i> Yangi foydalanuvchi
+            </a>
+        </div>
+    </div>
+</div>

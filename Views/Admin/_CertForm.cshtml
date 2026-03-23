@@ -1,0 +1,87 @@
+@model Certificate
+@{
+    var users = ViewBag.Users as IEnumerable<DGU_Certificate.Models.AppUser> ?? Enumerable.Empty<DGU_Certificate.Models.AppUser>();
+}
+
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-user"></i> Shaxs ma'lumotlari</div>
+    <div class="form-grid">
+        <div class="form-group">
+            <label asp-for="FullName"></label>
+            <input asp-for="FullName" class="form-control" placeholder="To'liq ism" />
+            <span asp-validation-for="FullName" class="validation-error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="OrganizationName"></label>
+            <input asp-for="OrganizationName" class="form-control" placeholder="Tashkilot nomi" />
+            <span asp-validation-for="OrganizationName" class="validation-error"></span>
+        </div>
+        <div class="form-group full">
+            <label asp-for="Address"></label>
+            <input asp-for="Address" class="form-control" placeholder="Tashkilot manzili" />
+        </div>
+        <div class="form-group full">
+            <label>Foydalanuvchi bilan bog'lash (ixtiyoriy)</label>
+            <select asp-for="UserId" class="form-control"
+                    asp-items="@(new SelectList(users, "Id", "FullName", Model.UserId))">
+                <option value="">— Tanlang —</option>
+            </select>
+            <div class="field-hint">Agar sertifikat mavjud foydalanuvchiga berilsa tanlang.</div>
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-certificate"></i> Sertifikat ma'lumotlari</div>
+    <div class="form-grid">
+        <div class="form-group full">
+            <label asp-for="CertificateTitle"></label>
+            <input asp-for="CertificateTitle" class="form-control" placeholder="Masalan: Huquqshunoslik bo'yicha akkreditatsiya" />
+            <span asp-validation-for="CertificateTitle" class="validation-error"></span>
+        </div>
+        <div class="form-group full">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Sertifikat haqida..."></textarea>
+        </div>
+        <div class="form-group">
+            <label asp-for="IssuedDate"></label>
+            <input asp-for="IssuedDate" type="date" class="form-control" />
+            <span asp-validation-for="IssuedDate" class="validation-error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="ExpiryDate"></label>
+            <input asp-for="ExpiryDate" type="date" class="form-control" />
+            <div class="field-hint">Muddatsiz bo'lsa bo'sh qoldiring.</div>
+        </div>
+        <div class="form-group">
+            <label asp-for="Status"></label>
+            <select asp-for="Status" class="form-control"
+                    asp-items="@(new SelectList(new[]{
+                        new{Val=1,Txt="Faol"},
+                        new{Val=2,Txt="To'xtatilgan"},
+                        new{Val=3,Txt="Bekor qilingan"},
+                        new{Val=4,Txt="Muddati tugagan"}
+                    },"Val","Txt",(int)Model.Status))">
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-pen-nib"></i> Imzo ma'lumotlari</div>
+    <div class="form-grid">
+        <div class="form-group">
+            <label asp-for="SignedBy"></label>
+            <input asp-for="SignedBy" class="form-control" placeholder="Imzo egasining ismi" />
+        </div>
+        <div class="form-group">
+            <label asp-for="SignedByTitle"></label>
+            <input asp-for="SignedByTitle" class="form-control" placeholder="Lavozimi" />
+        </div>
+    </div>
+</div>
+
+<div style="display:flex; gap:12px; padding-top:12px; border-top:1px solid #e5e7eb; margin-top:4px; flex-wrap:wrap;">
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Saqlash</button>
+    <a asp-controller="Admin" asp-action="Certificates" class="btn btn-outline"><i class="fas fa-times"></i> Bekor qilish</a>
+</div>

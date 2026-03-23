@@ -1,0 +1,21 @@
+@model Certificate
+@{ ViewBag.Title = "Yangi sertifikat"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_Sidebar")
+    <div class="content">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+            <a asp-controller="Admin" asp-action="Certificates" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Orqaga</a>
+            <h2 style="font-family:'Playfair Display',serif; color:#0c234b;">
+                <i class="fas fa-plus-circle" style="color:#b48c3c;"></i> Yangi sertifikat yaratish
+            </h2>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <form asp-controller="Admin" asp-action="CreateCertificate" method="post">
+                    @await Html.PartialAsync("_CertForm", Model)
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

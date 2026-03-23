@@ -1,0 +1,123 @@
+@model IEnumerable<Certificate>
+@{ ViewBag.Title = "Sertifikatlar"; int page = ViewBag.Page; int pages = ViewBag.Pages; int total = ViewBag.Total; string search = ViewBag.Search ?? ""; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_Sidebar")
+    <div class="content">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success"><i class="fas fa-check-circle"></i> @TempData["Success"]</div>
+        }
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+            <h2 style="font-family:'Playfair Display',serif; color:#0c234b;">
+                <i class="fas fa-certificate" style="color:#b48c3c;"></i> Sertifikatlar
+                <small style="font-size:14px; color:#6b7280; font-family:sans-serif;">(jami: @total ta)</small>
+            </h2>
+            <a asp-controller="Admin" asp-action="CreateCertificate" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Yangi sertifikat
+            </a>
+        </div>
+
+        <form class="search-box" asp-controller="Admin" asp-action="Certificates" method="get">
+            <input type="text" name="search" class="form-control" value="@search" placeholder="Raqam, ism yoki tashkilot..." />
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+            @if (!string.IsNullOrEmpty(search))
+            {
+                <a asp-controller="Admin" asp-action="Certificates" class="btn btn-outline"><i class="fas fa-times"></i></a>
+            }
+        </form>
+
+        <div class="card">
+            <div class="card-body" style="padding:0; overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Raqam</th><th>Ism</th><th>Tashkilot</th><th>Sana</th><th>Muddati</th><th>Holat</th><th>Amallar</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="8" style="text-align:center; color:#9ca3af; padding:32px;">
+                                <i class="fas fa-inbox" style="font-size:32px; display:block; margin-bottom:8px;"></i>
+                                Sertifikatlar topilmadi
+                            </td></tr>
+                        }
+                        @{ int i = (page - 1) * (int)ViewBag.PageSize + 1; }
+                        @foreach (var c in Model)
+                        {
+                            var bc = c.Status switch {
+                                CertificateStatus.Active    => "badge-active",
+                                CertificateStatus.Suspended => "badge-suspended",
+                                CertificateStatus.Revoked   => "badge-revoked",
+                                _                           => "badge-expired"
+                            };
+                            var bt = c.Status switch {
+                                CertificateStatus.Active    => "Faol",
+                                CertificateStatus.Suspended => "To'xtatilgan",
+                                CertificateStatus.Revoked   => "Bekor qilingan",
+                                _                           => "Muddati tugagan"
+                            };
+                            <tr>
+                                <td style="color:#9ca3af; font-size:12px;">@(i++)</td>
+                                <td><strong style="color:#0c234b;">@c.CertificateNumber</strong></td>
+                                <td>@c.FullName</td>
+                                <td style="font-size:13px; color:#6b7280;">@c.OrganizationName</td>
+                                <td style="font-size:13px;">@c.IssuedDate.ToString("dd.MM.yyyy")</td>
+                                <td style="font-size:13px;">@(c.ExpiryDate.HasValue ? c.ExpiryDate.Value.ToString("dd.MM.yyyy") : "—")</td>
+                                <td><span class="badge @bc">@bt</span></td>
+                                <td>
+                                    <div style="display:flex; gap:5px;">
+                                        <a asp-controller="Certificate" asp-action="Details" asp-route-id="@c.CertificateNumber"
+                                           class="btn btn-sm btn-outline" target="_blank" title="Ko'rish"><i class="fas fa-eye"></i></a>
+                                        <a asp-controller="Admin" asp-action="EditCertificate" asp-route-id="@c.Id"
+                                           class="btn btn-sm btn-primary" title="Tahrirlash"><i class="fas fa-edit"></i></a>
+                                        <a asp-controller="Certificate" asp-action="PrintPdf" asp-route-id="@c.CertificateNumber"
+                                           class="btn btn-sm btn-gold" title="PDF" target="_blank"><i class="fas fa-file-pdf"></i></a>
+                                        <form asp-controller="Admin" asp-action="DeleteCertificate" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@c.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger" title="O'chirish"
+                                                    onclick="return confirm('@c.CertificateNumber ni o\'chirishni tasdiqlaysizmi?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (pages > 1)
+        {
+            <div class="pagination">
+                @if (page > 1)
+                {
+                    <a asp-controller="Admin" asp-action="Certificates"
+                       asp-route-search="@search" asp-route-page="@(page-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                }
+                @for (int p = 1; p <= pages; p++)
+                {
+                    if (p == page)
+                    {
+                        <span class="current">@p</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Admin" asp-action="Certificates"
+                           asp-route-search="@search" asp-route-page="@p">@p</a>
+                    }
+                }
+                @if (page < pages)
+                {
+                    <a asp-controller="Admin" asp-action="Certificates"
+                       asp-route-search="@search" asp-route-page="@(page+1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

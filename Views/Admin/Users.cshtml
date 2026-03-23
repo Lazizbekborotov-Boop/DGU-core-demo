@@ -1,0 +1,85 @@
+@model IEnumerable<AppUser>
+@{ ViewBag.Title = "Foydalanuvchilar"; string search = ViewBag.Search ?? ""; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_Sidebar")
+    <div class="content">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success"><i class="fas fa-check-circle"></i> @TempData["Success"]</div>
+        }
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+            <h2 style="font-family:'Playfair Display',serif; color:#0c234b;">
+                <i class="fas fa-users" style="color:#b48c3c;"></i> Foydalanuvchilar
+                <small style="font-size:14px; color:#6b7280; font-family:sans-serif;">(jami: @Model.Count() ta)</small>
+            </h2>
+            <a asp-controller="Admin" asp-action="CreateUser" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> Yangi foydalanuvchi
+            </a>
+        </div>
+
+        <form class="search-box" asp-controller="Admin" asp-action="Users" method="get">
+            <input type="text" name="search" class="form-control" value="@search" placeholder="Ism yoki email bo'yicha..." />
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+            @if (!string.IsNullOrEmpty(search))
+            {
+                <a asp-controller="Admin" asp-action="Users" class="btn btn-outline"><i class="fas fa-times"></i></a>
+            }
+        </form>
+
+        <div class="card">
+            <div class="card-body" style="padding:0; overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Ism</th><th>Email</th><th>Telefon</th><th>Tashkilot</th><th>Holat</th><th>Sana</th><th>Amallar</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="8" style="text-align:center; color:#9ca3af; padding:32px;">
+                                <i class="fas fa-users" style="font-size:32px; display:block; margin-bottom:8px;"></i>
+                                Foydalanuvchilar topilmadi
+                            </td></tr>
+                        }
+                        @{ int i = 1; }
+                        @foreach (var u in Model)
+                        {
+                            <tr>
+                                <td style="color:#9ca3af; font-size:12px;">@(i++)</td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <div style="width:34px; height:34px; border-radius:50%; background:#0c234b; color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0;">
+                                            @u.FullName[0].ToString().ToUpper()
+                                        </div>
+                                        <strong>@u.FullName</strong>
+                                    </div>
+                                </td>
+                                <td style="font-size:13px;">@u.Email</td>
+                                <td style="font-size:13px;">@(u.Phone ?? "—")</td>
+                                <td style="font-size:13px; color:#6b7280;">@(u.Organization ?? "—")</td>
+                                <td>
+                                    @if (u.IsActive) { <span class="badge badge-active">Faol</span> }
+                                    else { <span class="badge badge-revoked">Faol emas</span> }
+                                </td>
+                                <td style="font-size:12px; color:#9ca3af;">@u.RegisteredAt.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    <div style="display:flex; gap:5px;">
+                                        <a asp-controller="Admin" asp-action="EditUser" asp-route-id="@u.Id"
+                                           class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+                                        <form asp-controller="Admin" asp-action="DeleteUser" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                    onclick="return confirm('@u.FullName ni o\'chirishni tasdiqlaysizmi?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
